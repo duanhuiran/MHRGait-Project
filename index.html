@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MHRGait: Gait Recognition from Momentum Human Rig Pose</title>
+<meta name="description" content="MHRGait (AAAI 2027): gait recognition from Momentum Human Rig pose, 184 body and hand rig parameters per frame estimated from monocular video. MHRGait achieves the best overall results among compared model-based methods on SUSTech1K and CCPG with a 0.69-GFLOP recognition network; MHRGait++ improves its DeepGaitV2 silhouette backbone on all four benchmarks.">
+<meta name="theme-color" content="#ffffff">
+<script>try { if (localStorage.getItem("mhrgait-theme") === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').content = "#05070b"; } } catch (e) {}</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="MHRGait: Gait Recognition from Momentum Human Rig Pose">
+<meta property="og:description" content="MHRGait (AAAI 2027): gait recognition from Momentum Human Rig pose, 184 body and hand rig parameters per frame estimated from monocular video. MHRGait achieves the best overall results among compared model-based methods on SUSTech1K and CCPG with a 0.69-GFLOP recognition network; MHRGait++ improves its DeepGaitV2 silhouette backbone on all four benchmarks.">
+<meta property="og:url" content="https://duanhuiran.github.io/MHRGait-Project/">
+<meta property="og:image" content="https://duanhuiran.github.io/MHRGait-Project/assets/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://duanhuiran.github.io/MHRGait-Project/assets/img/og-card.jpg">
+<link rel="canonical" href="https://duanhuiran.github.io/MHRGait-Project/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./assets/vendor/three/three.module.min.js",
+  "three/addons/": "./assets/vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="MHRGait home">
+    <span class="logo3d" aria-hidden="true"><span class="l3"><span class="l3-arc"><svg viewBox="0 0 32 32" style="--z:-0.06"><g fill="none" stroke="#3d8bff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:-0.036"><g fill="none" stroke="#2a62bd" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:-0.012"><g fill="none" stroke="#1f4d97" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.012"><g fill="none" stroke="#1f4d97" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.036"><g fill="none" stroke="#2a62bd" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.06"><g fill="none" stroke="#3d8bff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg></span><span class="l3-ring"><svg viewBox="0 0 32 32" style="--z:-0.04"><circle cx="16" cy="16" r="5" fill="none" stroke="#ff7a2e" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:-0.013"><circle cx="16" cy="16" r="5" fill="none" stroke="#b9561f" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:0.013"><circle cx="16" cy="16" r="5" fill="none" stroke="#b9561f" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:0.04"><circle cx="16" cy="16" r="5" fill="none" stroke="#ff7a2e" stroke-width="2.4"/></svg></span></span><b class="core"></b></span>
+    <span>MHRGait</span>
+  </a>
+  <div class="nav-end">
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#representation">MHR pose</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.5A8.6 8.6 0 0 1 9.5 3.6a8.6 8.6 0 1 0 10.9 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="stage" class="stage-canvas" aria-label="Decoded MHR meshes of five SUSTech1K walkers"></canvas>
+  <div class="stage-poster" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <p class="venue"><img src="assets/img/aaai27-mark.png" alt="AAAI-27 logo" width="35" height="32"><span>AAAI 2027 <span class="sep">·</span> Main Technical Track</span></p>
+    <div class="title-row"><span class="logo3d big" aria-hidden="true"><span class="l3"><span class="l3-arc"><svg viewBox="0 0 32 32" style="--z:-0.06"><g fill="none" stroke="#3d8bff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:-0.036"><g fill="none" stroke="#2a62bd" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:-0.012"><g fill="none" stroke="#1f4d97" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.012"><g fill="none" stroke="#1f4d97" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.036"><g fill="none" stroke="#2a62bd" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg><svg viewBox="0 0 32 32" style="--z:0.06"><g fill="none" stroke="#3d8bff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6a11.4 11.4 0 1 1-10.6 7.2" stroke-width="2.6"/><path d="M3.2 9.4l2.4 2.9 3.2-1.9" stroke-width="2.4"/></g></svg></span><span class="l3-ring"><svg viewBox="0 0 32 32" style="--z:-0.04"><circle cx="16" cy="16" r="5" fill="none" stroke="#ff7a2e" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:-0.013"><circle cx="16" cy="16" r="5" fill="none" stroke="#b9561f" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:0.013"><circle cx="16" cy="16" r="5" fill="none" stroke="#b9561f" stroke-width="2.4"/></svg><svg viewBox="0 0 32 32" style="--z:0.04"><circle cx="16" cy="16" r="5" fill="none" stroke="#ff7a2e" stroke-width="2.4"/></svg></span></span><b class="core"></b></span><h1>MHRGait</h1></div>
+    <p class="subtitle">Gait Recognition from Momentum Human Rig Pose</p>
+    <p class="authors">
+      <span>Huiran Duan<sup>1*</sup></span>
+      <span>Qian Zhou<sup>2*</sup></span>
+      <span>Xianda Guo<sup>2</sup></span>
+      <span>Hua Zou<sup>2</sup></span>
+      <span>Guoying Zhao<sup>3,4</sup></span>
+      <span>Zhongyuan Wang<sup>2†</sup></span>
+      <span>Yingli Tian<sup>1†</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>City University of New York</span>
+      <span><sup>2</sup>School of Computer Science, Wuhan University</span>
+      <span><sup>3</sup>ELLIS Institute Finland</span>
+      <span><sup>4</sup>University of Oulu</span>
+    </p>
+    <p class="marks"><sup>*</sup>Equal contribution <span class="sep">·</span> <sup>†</sup>Corresponding authors</p>
+    <div class="cta">
+      <a class="btn" data-link="paper" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l4 4V21H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.8V7h4M8.8 12h6.4M8.8 15.4h6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Paper<span class="btn-tag">arXiv</span></a>
+      <a class="btn" data-link="code" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 0 0-3 18.3c.5.1.6-.2.6-.4v-1.7c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6 0-.6 0-.6 1 .1 1.5 1 1.5 1 .8 1.5 2.3 1.1 2.8.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.7 0-1 .4-1.9 1-2.6-.1-.3-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a8.9 8.9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.2.1 2.5.6.7 1 1.5 1 2.6 0 3.7-2.2 4.5-4.3 4.7.3.3.6.9.6 1.8v2.7c0 .3.2.5.7.4A9.4 9.4 0 0 0 12 2.6z" fill="currentColor"/></svg>Code</a>
+      <a class="btn ghost" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6.5A1.5 1.5 0 0 0 5 6.5V10l-1.6 2L5 14v3.5A1.5 1.5 0 0 0 6.5 19H9M15 5h2.5A1.5 1.5 0 0 1 19 6.5V10l1.6 2-1.6 2v3.5a1.5 1.5 0 0 1-1.5 1.5H15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>BibTeX</a>
+    </div>
+  </div>
+
+  <div class="stage-ui" id="stage-ui">
+    <div class="seg" id="view-seg" role="group" aria-label="What is drawn: decoded mesh or rig controls">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button class="on" data-view="mesh" type="button" aria-pressed="true">Decoded mesh</button>
+      <button data-view="rig" type="button" aria-pressed="false">Rig controls</button>
+    </div>
+    <p class="stage-note" id="stage-note"></p>
+    <div class="chips" id="chips" role="group" aria-label="Select a walker"><span class="chips-k">Walker</span></div>
+  </div>
+
+  <div class="hud" id="hud" aria-hidden="true"><span class="hud-name" id="hud-name"></span></div>
+</header>
+
+<section class="signal" id="signal" aria-label="Rig controls of the selected walker">
+  <div class="wrap scope">
+    <div class="scope-head">
+      <span class="scope-title">Rig controls of <span id="scope-who">walker 1</span></span>
+      <span class="scope-sub">Seven MHR rig parameters in degrees, six for the body and one for the hand, over three gait cycles. Hover a trace to light up its control on the walker.</span>
+    </div>
+    <canvas id="scope" aria-label="Joint-angle traces of the selected walker"></canvas>
+  </div>
+</section>
+
+<main>
+
+<section class="section" id="overview">
+  <div class="wrap">
+    <p class="eyebrow">Overview</p>
+    <p class="lead">Gait recognition is shaped by its input representation. Silhouettes encode projected body shape, skeletons encode sparse joint coordinates, and 3D meshes encode dense surface geometry. We introduce <strong><a class="ext" href="https://github.com/facebookresearch/MHR" target="_blank" rel="noopener">Momentum Human Rig</a> (MHR) pose</strong> as a gait representation: each frame is described by <span class="c-body">76 body</span> and <span class="c-hand">108 hand</span> parameters estimated from monocular video. <strong>MHRGait</strong> recognizes people from these articulated controls, and <strong>MHRGait++</strong> combines them with silhouettes.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" data-count="184">184</div><div class="stat-label">MHR pose parameters per frame, the sole input to MHRGait</div></div>
+      <div class="stat"><div class="stat-num" data-count="12.3" data-prefix="+">+12.3</div><div class="stat-label">SUSTech1K Rank-1 points above the previous best model-based method (67.8% vs. 55.5%)</div></div>
+      <div class="stat"><div class="stat-num" data-count="0.69" data-suffix=" GFLOPs">0.69 GFLOPs</div><div class="stat-label">for the 2.76M-parameter recognition network on a 30-frame input</div></div>
+      <div class="stat fuse"><div class="stat-num" data-count="28.4" data-prefix="+">+28.4</div><div class="stat-label">night-time Rank-1 points of MHRGait++ over its DeepGaitV2 silhouette backbone on SUSTech1K</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="representation">
+  <div class="wrap">
+    <p class="eyebrow"><span class="num">01</span>MHR pose</p>
+    <h2>MHR pose as a gait representation</h2>
+    <p class="intro">Silhouettes, skeleton coordinates and mesh vertices couple kinematics to projected shape, skeletal scale or surface geometry. MHR pose instead provides semantically structured rig controls for body, foot and hand articulation: 76 body-pose and 108 hand-pose parameters per frame, rather than tens of thousands of surface coordinates.</p>
+    <div class="reps">
+      <figure class="rep" data-rep="silhouette">
+        <div class="rep-media"><video muted loop playsinline preload="none" data-src="assets/media/rep_silhouette.mp4" poster="assets/media/rep_silhouette.jpg"></video></div>
+        <figcaption><b>Silhouette</b><dl class="spec"><dt>Format</dt><dd>Binary mask</dd><dt>Kinematics</dt><dd class="tag">Shape-coupled</dd><dt>Size</dt><dd class="size">\(64 \times 44\)</dd></dl></figcaption>
+      </figure>
+      <figure class="rep" data-rep="skeleton">
+        <div class="rep-media"><video muted loop playsinline preload="none" data-clip="rep_skeleton"></video></div>
+        <figcaption><b>Skeleton</b><dl class="spec"><dt>Format</dt><dd>Joint coordinates</dd><dt>Kinematics</dt><dd class="tag">Scale-coupled</dd><dt>Size</dt><dd class="size">\(17 \times 2\)</dd></dl></figcaption>
+      </figure>
+      <figure class="rep" data-rep="mesh">
+        <div class="rep-media"><video muted loop playsinline preload="none" data-clip="rep_mesh"></video></div>
+        <figcaption><b>3D mesh</b><dl class="spec"><dt>Format</dt><dd>Vertex coordinates</dd><dt>Kinematics</dt><dd class="tag">Surface-coupled</dd><dt>Size</dt><dd class="size">\(18439 \times 3\)</dd></dl></figcaption>
+      </figure>
+      <figure class="rep ours" data-rep="mhr">
+        <div class="rep-media"><video muted loop playsinline preload="none" data-clip="rep_mhr"></video></div>
+        <figcaption><b>MHR pose</b><dl class="spec"><dt>Format</dt><dd>Rig parameters</dd><dt>Kinematics</dt><dd class="tag">Decoupled</dd><dt>Size</dt><dd class="size">\(\htmlClass{c-body}{76}+\htmlClass{c-hand}{108}\)</dd></dl></figcaption>
+      </figure>
+    </div>
+    <p class="fine">One gait cycle of SUSTech1K subject 0757. Silhouette: official aligned silhouette. Skeleton: 2D joints estimated by SAM 3D Body. Mesh and MHR pose: decoded from the recovered MHR parameters and lightly smoothed over time for display; blue arrows mark body controls and orange arrows hand controls.</p>
+
+    <div class="sub" id="construction">
+      <h3 class="sub-h">Offline construction of MHR pose</h3>
+      <p class="intro">Following SAM-Body4D, a frozen SAM&nbsp;3 video tracker maintains the target identity across frames and supplies a target mask for each frame, and a frozen SAM&nbsp;3D Body model estimates MHR parameters from the masked frames. These modules are not optimized with gait-identity supervision. The resulting MHR pose trajectory is the sole input to MHRGait.</p>
+      <div class="pipe">
+        <div class="pipe-media"><video id="pipe-video" muted loop playsinline preload="none" data-clip="pipeline"></video></div>
+        <div class="pipe-traces"><p class="pipe-k">MHR pose trajectory · 7 controls shown</p><canvas id="pipe-scope" aria-label="Rig control trajectories of the sequence"></canvas></div>
+      </div>
+      <ol class="pipe-steps">
+        <li><span class="step">RGB frames</span><span class="step-d">Monocular video</span></li>
+        <li><span class="step">SAM 3 tracking</span><span class="step-d">Target mask per frame</span></li>
+        <li><span class="step">SAM 3D Body</span><span class="step-d">MHR parameters per frame, decoded here for display</span></li>
+        <li><span class="step">MHR pose trajectory</span><span class="step-d">Each control traced over time: <span class="c-body">76 body</span> + <span class="c-hand">108 hand</span> parameters</span></li>
+      </ol>
+      <p class="fine">SUSTech1K subject 0369, as in the paper's Fig. 2. Faces are blurred. Meshes are decoded from the parameters for visualization only and are not provided to the recognition network.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="wrap">
+    <p class="eyebrow"><span class="num">02</span>MHRGait</p>
+    <h2>MHRGait: semantic and temporal modeling</h2>
+    <p class="intro">MHRGait organizes the 184 MHR parameters into eight anatomical groups, models their coordination within each frame and their evolution over time, and outputs one body descriptor and one hand descriptor. The body and hand streams use architecturally identical but independently parameterized encoders.</p>
+    <div class="method">
+      <div class="anatomy">
+        <canvas id="anatomy-canvas" aria-label="MHR rig controls colored by the eight anatomical groups"></canvas>
+        <ul class="groups" id="groups"></ul>
+        <p class="anatomy-note">Arrows: rotation controls. Bars: body-flexibility controls. Hover a group.</p>
+      </div>
+      <ol class="arch" id="arch">
+        <li data-i="1"><h3>Anatomy-aware semantic encoding</h3><p>\(K_{\mathrm{B}}=6\) body groups and \(K_{\mathrm{H}}=2\) hand groups, each projected into a shared token space \(\mathbf{z}_{g}=\phi_{g}(\mathbf{x}_{g})\), with a learnable hub token \(\mathbf{z}_{\mathrm{hub}}\) for stream-level context.</p></li>
+        <li data-i="2"><h3>Mixer-style encoding blocks</h3><p>\(L=4\) blocks. Token mixing exchanges information among the anatomical groups, such as arm swing, lower-limb motion and torso rotation; channel mixing refines the features of each token.</p></li>
+        <li data-i="3"><h3>Adaptive semantic aggregation</h3><p>Content-dependent weights \(a_g=\operatorname{softmax}\left(\mathbf{w}^{\top}\operatorname{LN}(\mathbf{z}_{g}^{L})+b\right)\), normalized over the \(K\) groups, aggregate the group tokens into a frame-level feature, together with the hub token.</p></li>
+        <li data-i="4"><h3>Temporal articulation modeling</h3><p>A residual bottleneck from \(d\) to \(d/\rho\) with a temporal convolution of kernel size 9 (\(\rho=4\)) captures how the articulation evolves over the sequence.</p></li>
+        <li data-i="5"><h3>Body and hand descriptors</h3><p>Temporal max pooling and separate fully connected layers give \(\mathbf{F}^{M}=\operatorname{stack}(\mathbf{f}^{B},\mathbf{f}^{H})\in\mathbb{R}^{2\times d}\), \(d=256\). <span class="chip-inline">2.76M params</span> <span class="chip-inline">0.69 GFLOPs</span></p></li>
+      </ol>
+    </div>
+    <div class="abl">
+      <div class="abl-card"><p class="abl-k">Grouping and encoder</p><div class="abl-chart" id="abl-group"></div><p class="abl-note">Same 184-D input and four encoder layers for every variant.</p></div>
+      <div class="abl-card"><p class="abl-k">Body and hand articulation</p><div class="abl-chart" id="abl-hand"></div><p class="abl-note">Body-only model vs. joint body and hand modeling.</p></div>
+      <div class="abl-card"><p class="abl-k">ASA and TAM</p><div class="abl-chart" id="abl-module"></div><p class="abl-note">Adaptive semantic aggregation (ASA) and temporal articulation modeling (TAM).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="plusplus">
+  <div class="wrap">
+    <p class="eyebrow"><span class="num">03</span>MHRGait++</p>
+    <h2>MHRGait++: modality-balanced retrieval</h2>
+    <p class="intro">MHRGait++ jointly trains a DeepGaitV2 silhouette encoder, which produces 16 part descriptors \(\mathbf{F}^{S}\in\mathbb{R}^{16\times d}\), with the MHRGait branch and its 2 descriptors \(\mathbf{F}^{M}\in\mathbb{R}^{2\times d}\). Averaging Euclidean distances over all 18 parts would assign total weights of \(16/18\) and \(2/18\) to the two modalities. Modality-balanced retrieval averages the part-wise distances within each modality first, giving the silhouette distance \(D^{S}\) and the MHR pose distance \(D^{M}\), and combines them as</p>
+    <div class="formula wide-only">\[D^{++}(\mathcal{V}_{p},\mathcal{V}_{g})=(1-\alpha)D^{S}(\mathcal{V}_{p},\mathcal{V}_{g})+\alpha D^{M}(\mathcal{V}_{p},\mathcal{V}_{g}),\]</div>
+    <div class="formula narrow-only">\[\begin{aligned}D^{++}(\mathcal{V}_{p},\mathcal{V}_{g})&=(1-\alpha)D^{S}(\mathcal{V}_{p},\mathcal{V}_{g})\\&\quad+\alpha D^{M}(\mathcal{V}_{p},\mathcal{V}_{g}),\end{aligned}\]</div>
+    <p class="intro after-formula">where \(\mathcal{V}_{p}\) and \(\mathcal{V}_{g}\) are the probe and gallery sequences and \(\alpha=0.5\) by default.</p>
+    <div class="balance">
+      <div class="balance-viz"><div id="balance-viz"></div><p class="balance-note" id="balance-note"></p></div>
+      <div class="balance-ui">
+        <label class="slider-label" for="alpha">MHR pose weight <b id="alpha-val"></b></label>
+        <input type="range" id="alpha" min="0" max="7" step="1" value="4" aria-describedby="alpha-read">
+        <div class="ticks" id="alpha-ticks"></div>
+        <div class="readout" id="alpha-read"></div>
+        <div class="balance-chart" id="balance-chart"></div>
+      </div>
+    </div>
+    <p class="fine">The same \(\alpha=0.5\) is used on every dataset. Adding the MHR stream to DeepGaitV2 increases recognition FLOPs by less than 1% (83.84 vs. 83.16 GFLOPs).</p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="wrap">
+    <p class="eyebrow"><span class="num">04</span>Results</p>
+    <h2>Results on four benchmarks</h2>
+    <div class="tabs" role="tablist" id="result-tabs">
+      <button role="tab" aria-selected="true" data-tab="model">Model-based</button>
+      <button role="tab" aria-selected="false" data-tab="gains">With silhouettes</button>
+      <button role="tab" aria-selected="false" data-tab="conditions">SUSTech1K conditions</button>
+      <button role="tab" aria-selected="false" data-tab="cost">Accuracy vs. compute</button>
+      <button role="tab" aria-selected="false" data-tab="cross">Cross-dataset</button>
+    </div>
+    <div class="panel" id="panel-model" role="tabpanel">
+      <p class="panel-lead">Among the compared model-based methods, MHRGait achieves the best overall results on SUSTech1K and CCPG, exceeding the previous best SUSTech1K Rank-1 by 12.3 points and gaining 13.8 points under full clothing change on CCPG.</p>
+      <div class="pair">
+        <div><p class="chart-k">SUSTech1K · Rank-1 (%)</p><div id="chart-model-sustech"></div></div>
+        <div><p class="chart-k">CCPG · mean Rank-1 (%)</p><div id="chart-model-ccpg"></div></div>
+      </div>
+    </div>
+    <div class="panel" id="panel-gains" role="tabpanel" hidden>
+      <p class="panel-lead">MHRGait++ improves on its DeepGaitV2 silhouette backbone on all four benchmarks and in both cross-dataset settings.</p>
+      <div id="chart-gains"></div>
+    </div>
+    <div class="panel" id="panel-conditions" role="tabpanel" hidden>
+      <p class="panel-lead">On SUSTech1K, MHRGait++ reaches 90.6% Rank-1 and improves on DeepGaitV2 under all eight conditions, with the largest gains under clothing change (+18.4) and at night (+28.4).</p>
+      <div id="chart-conditions"></div>
+    </div>
+    <div class="panel" id="panel-cost" role="tabpanel" hidden>
+      <p class="panel-lead">Recognition-network cost for a 30-frame input against CCPG mean Rank-1. MHRGait is the most accurate model-based method at 0.69 GFLOPs; MHRGait++ reaches 90.0% with nearly the same recognition cost as its DeepGaitV2 silhouette encoder. MHRGait also matches the CCPG accuracy of the silhouette-based GaitPart (68.2% vs. 68.1%) with about one-ninth of its recognition FLOPs (0.69 vs. 6.40 GFLOPs).</p>
+      <div id="chart-cost"></div>
+      <p class="fine">Shown: methods whose recognition cost is reported in the supplementary material. Bubble area: trainable parameters. Costs cover the recognition networks only; offline representation construction is excluded.</p>
+    </div>
+    <div class="panel" id="panel-cross" role="tabpanel" hidden>
+      <p class="panel-lead">Models trained on CCPG and evaluated on CASIA-B* and SUSTech1K. MHRGait achieves the strongest cross-domain results among model-based methods on both targets; MHRGait++ raises DeepGaitV2's CASIA-B* mean from 64.0% to 76.9% and its SUSTech1K Rank-1 from 38.4% to 66.5%.</p>
+      <div class="pair">
+        <div><p class="chart-k">CCPG &rarr; CASIA-B* · mean Rank-1 (%), model-based</p><div id="chart-cross-model"></div></div>
+        <div><p class="chart-k">CCPG &rarr; target · Rank-1 (%), with silhouettes</p><div id="chart-cross-fusion"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="analysis">
+  <div class="wrap">
+    <p class="eyebrow"><span class="num">05</span>Analysis</p>
+    <h2>Qualitative analysis</h2>
+
+    <div class="sub" id="signature">
+      <h3 class="sub-h">Subject-level articulation dynamics</h3>
+      <p class="intro">Gait-cycle periods and selected MHR-control trajectories for all 240 sequences of SUSTech1K identities 0000–0009. One gait cycle per sequence is defined by a right-knee peak-to-peak interval. Thin lines are single sequences and bold lines are subject-wise medians: subjects differ in cycle period and waveform shape, while the thin lines show the variation within each identity. Hover a subject to isolate it.</p>
+      <div class="sig">
+        <div class="sig-controls" id="sig-controls" role="group" aria-label="Choose an MHR control"></div>
+        <div class="sig-chart" id="sig-chart"></div>
+        <div class="sig-side">
+          <p class="sig-k">Gait-cycle period (frames)</p>
+          <div id="sig-period"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub" id="qualitative">
+      <h3 class="sub-h">Representation comparison under compound covariates</h3>
+      <p class="intro">Two SUSTech1K sequences with compound covariates: clothing variation with carrying, and night with carrying. The long garment reshapes the projected contour, and low illumination severely fragments the official silhouette, while the MHR pose decoded from the same frames retains the articulated body configuration.</p>
+      <div class="qual" id="qual">
+        <figure class="qual-item">
+          <div class="qual-media"><video muted loop playsinline preload="none" data-clip="covariate_clcr"></video></div>
+          <figcaption><span>RGB</span><span>Official silhouette</span><span class="c-body">MHR pose (decoded)</span></figcaption>
+        </figure>
+        <figure class="qual-item">
+          <div class="qual-media"><video muted loop playsinline preload="none" data-clip="covariate_crnt"></video></div>
+          <figcaption><span>RGB</span><span>Official silhouette</span><span class="c-body">MHR pose (decoded)</span></figcaption>
+        </figure>
+      </div>
+      <p class="fine">Left: subject 0604, clothing variation and carrying. Right: subject 0639, carrying at night. The same sequences as the paper's supplementary figure. Faces blurred.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="wrap">
+    <p class="eyebrow">Citation</p>
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bib-text">@inproceedings{duan2027mhrgait,
+  title     = {MHRGait: Gait Recognition from Momentum Human Rig Pose},
+  author    = {Duan, Huiran and Zhou, Qian and Guo, Xianda and Zou, Hua and Zhao, Guoying and Wang, Zhongyuan and Tian, Yingli},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <img src="assets/img/aaai27-mark.png" alt="" width="26" height="24">
+    <div>
+      <p>Sequences, silhouettes and RGB frames from SUSTech1K. Meshes are decoded from recovered Momentum Human Rig parameters for visualization.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
